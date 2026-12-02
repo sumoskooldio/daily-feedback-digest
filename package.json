@@ -1,0 +1,6 @@
+{
+  "name": "daily-feedback-digest",
+  "private": true,
+  "type": "module",
+  "description": "Every morning, AI sorts new customer messages and sends a digest to the team."
+}

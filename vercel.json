@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/daily-digest.js": {
+      "includeFiles": "{data/**,prompts/**}"
+    }
+  }
+}
