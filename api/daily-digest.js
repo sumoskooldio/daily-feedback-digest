@@ -31,9 +31,11 @@ export async function GET() {
 
   // 3. Build the digest
   const today = new Date().toLocaleDateString("en-GB", { timeZone: "Asia/Bangkok", dateStyle: "medium" });
-  const lines = [`☀️ Daily Feedback Digest – ${today}`, `${results.length} new messages`, ""];
+  const urgent = results.filter((item) => item.urgent);
+  const lines = [`☀️ Daily Feedback Digest – ${today}`, `${results.length} new messages · ${urgent.length} urgent`, ""];
+  addSection(lines, "🔴 Needs a human now", urgent);
   for (const group of GROUPS) {
-    const items = results.filter((item) => item.category === group.category);
+    const items = results.filter((item) => item.category === group.category && !item.urgent);
     addSection(lines, group.title, items);
   }
   const digest = lines.join("\n").trim();
@@ -54,9 +56,12 @@ export async function GET() {
 
 // Adds one group of messages to the digest.
 function addSection(lines, title, items) {
+  if (items.length === 0) return;
   lines.push(`${title} (${items.length})`);
   for (const item of items) {
-    lines.push(`• ${item.customer} (${item.channel}): ${item.summary}`);
+    const icon = item.urgent ? "🔴" : "•";
+    lines.push(`${icon} ${item.customer} (${item.channel}): ${item.summary}`);
+    if (item.urgent) lines.push(`   → Next step: ${item.next_step}`);
   }
   lines.push("");
 }
