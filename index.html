@@ -5,43 +5,127 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Daily Feedback Digest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
-    <header class="card hero">
+
+    <!-- Top: name, schedule and the Run button -->
+    <header class="top">
       <div>
-        <h1>☀️ Daily Feedback Digest</h1>
-        <p>AI sorts new customer messages and sends one digest to the team chat.</p>
-        <p class="schedule">⏰ Runs every day at 08:00 (Bangkok time)</p>
+        <p class="eyebrow">Workflow · daily-feedback-digest</p>
+        <h1>Daily Feedback Digest</h1>
+        <p class="lead">Collects new customer messages, lets AI sort them, and posts one digest to the team chat.</p>
       </div>
-      <button id="run">Run now ▶</button>
+      <div class="controls">
+        <div class="chips">
+          <span class="chip live"><i></i>Active · every day 08:00 ICT</span>
+          <span class="chip" id="next-run">Next run in –</span>
+          <span class="chip mode" id="mode" hidden></span>
+        </div>
+        <button id="run" class="run">
+          <span class="run-label">Run now</span>
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
     </header>
 
-    <p id="status" class="status">Click <b>Run now</b> to try it.</p>
+    <!-- The workflow: one box per step -->
+    <section class="canvas" aria-label="Workflow steps">
+      <ol class="flow" id="flow">
+        <li class="node" data-step="0">
+          <div class="node-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>
+          <p class="node-num">01 · Trigger</p>
+          <h3>Every day 08:00</h3>
+          <p class="node-tool">Vercel Cron</p>
+          <p class="node-meta"></p>
+        </li>
+        <li class="wire"><span></span></li>
+        <li class="node" data-step="1">
+          <div class="node-icon"><svg viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 13 7 5h10l2 8v6H5z"/></svg></div>
+          <p class="node-num">02 · Collect</p>
+          <h3>New messages</h3>
+          <p class="node-tool">LINE · Facebook · Email</p>
+          <p class="node-meta"></p>
+        </li>
+        <li class="wire"><span></span></li>
+        <li class="node" data-step="2">
+          <div class="node-icon"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></div>
+          <p class="node-num">03 · AI</p>
+          <h3>Sort + flag urgent</h3>
+          <p class="node-tool">Claude · prompts/sort-messages.md</p>
+          <p class="node-meta"></p>
+        </li>
+        <li class="wire"><span></span></li>
+        <li class="node" data-step="3">
+          <div class="node-icon"><svg viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg></div>
+          <p class="node-num">04 · Send</p>
+          <h3>Digest to team</h3>
+          <p class="node-tool">Slack · Google Chat</p>
+          <p class="node-meta"></p>
+        </li>
+        <li class="wire"><span></span></li>
+        <li class="node human" data-step="4">
+          <div class="node-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+          <p class="node-num">05 · Human</p>
+          <h3>Handles urgent</h3>
+          <p class="node-tool">Support team</p>
+          <p class="node-meta"></p>
+        </li>
+      </ol>
+    </section>
 
-    <section id="result" hidden>
-      <p id="mode" class="badge"></p>
-
-      <div class="counts">
-        <div class="card count"><span class="emoji">😠</span><b id="count-complaint">0</b><span>Complaints</span></div>
-        <div class="card count"><span class="emoji">❓</span><b id="count-question">0</b><span>Questions</span></div>
-        <div class="card count"><span class="emoji">💚</span><b id="count-praise">0</b><span>Praise</span></div>
+    <!-- What happened in this run -->
+    <section class="panels">
+      <div class="panel log-panel">
+        <div class="panel-head">
+          <h2>Run log</h2>
+          <span class="panel-note" id="run-id">idle</span>
+        </div>
+        <ol class="log" id="log">
+          <li class="muted"><time>--:--:--</time><span>Waiting for the next run. Click <b>Run now</b> to try it.</span></li>
+        </ol>
       </div>
 
-      <div id="urgent" class="card urgent" hidden>
-        <h2>🔴 Needs a human now</h2>
-        <ul id="urgent-list"></ul>
+      <div class="side">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Sorted by AI</h2>
+            <span class="panel-note" id="total">0 messages</span>
+          </div>
+          <div class="bar" id="bar">
+            <span class="seg complaint"></span><span class="seg question"></span><span class="seg praise"></span>
+          </div>
+          <ul class="legend">
+            <li><i class="dot complaint"></i>Complaints<b id="count-complaint">0</b></li>
+            <li><i class="dot question"></i>Questions<b id="count-question">0</b></li>
+            <li><i class="dot praise"></i>Praise<b id="count-praise">0</b></li>
+          </ul>
+        </div>
+
+        <div class="panel urgent" id="urgent">
+          <div class="panel-head">
+            <h2>Needs a human now</h2>
+            <span class="panel-note" id="urgent-count">–</span>
+          </div>
+          <ul id="urgent-list" class="urgent-list">
+            <li class="empty">Urgent messages show up here.</li>
+          </ul>
+        </div>
       </div>
 
-      <div class="card">
-        <h2>💬 Message sent to the team chat</h2>
+      <div class="panel chat-panel">
+        <div class="panel-head">
+          <h2>Team chat</h2>
+          <span class="panel-note" id="sent-note">#customer-feedback</span>
+        </div>
         <div class="chat">
-          <div class="avatar">🤖</div>
-          <div>
-            <p class="sender">Feedback Bot <span id="time"></span></p>
-            <div id="digest" class="bubble"></div>
+          <div class="avatar"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg></div>
+          <div class="chat-body">
+            <p class="sender">Feedback Digest <span class="tag">APP</span> <time id="chat-time"></time></p>
+            <div id="digest" class="message empty">The digest will appear here after a run.</div>
           </div>
         </div>
       </div>
@@ -52,57 +136,157 @@
 
   <script>
     const runButton = document.getElementById("run");
-    const statusText = document.getElementById("status");
+    const nodes = [...document.querySelectorAll(".node")];
+    const wires = [...document.querySelectorAll(".wire")];
+    const logList = document.getElementById("log");
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+    // Show how long until the next 08:00 Bangkok run (01:00 UTC).
+    function showNextRun() {
+      const now = new Date();
+      const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 1));
+      if (next <= now) next.setUTCDate(next.getUTCDate() + 1);
+      const minutes = Math.floor((next - now) / 60000);
+      document.getElementById("next-run").textContent =
+        "Next run in " + Math.floor(minutes / 60) + "h " + (minutes % 60) + "m";
+    }
+    showNextRun();
+    setInterval(showNextRun, 30000);
+
+    // Light up one step: "running", "done", "skipped" or "attention".
+    function setStep(index, state, meta) {
+      nodes[index].dataset.state = state;
+      if (meta !== undefined) nodes[index].querySelector(".node-meta").textContent = meta;
+      if (index > 0) wires[index - 1].dataset.state = state === "running" ? "flowing" : "done";
+    }
+
+    function log(text, kind) {
+      const row = document.createElement("li");
+      if (kind) row.className = kind;
+      const time = document.createElement("time");
+      time.textContent = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok" });
+      const message = document.createElement("span");
+      message.textContent = text;
+      row.append(time, message);
+      logList.append(row);
+      logList.scrollTop = logList.scrollHeight;
+    }
+
+    function reset() {
+      nodes.forEach((node) => { delete node.dataset.state; node.querySelector(".node-meta").textContent = ""; });
+      wires.forEach((wire) => delete wire.dataset.state);
+      logList.innerHTML = "";
+      showCounts({ complaint: 0, question: 0, praise: 0 }, 0);
+    }
+
+    function showCounts(counts, total) {
+      for (const category of ["complaint", "question", "praise"]) {
+        document.getElementById("count-" + category).textContent = counts[category];
+        document.querySelector(".seg." + category).style.flexGrow = counts[category];
+      }
+      document.getElementById("total").textContent = total + " messages";
+    }
 
     runButton.addEventListener("click", async () => {
       runButton.disabled = true;
-      statusText.textContent = "Running… collecting messages and asking AI to sort them.";
+      reset();
+      document.getElementById("run-id").textContent = "run #" + Math.floor(Math.random() * 9000 + 1000);
+
       try {
-        const response = await fetch("/api/daily-digest");
-        if (!response.ok) throw new Error("The automation returned an error (" + response.status + ").");
-        showResult(await response.json());
-        statusText.textContent = "Done ✓";
+        // Step 1 – the trigger fires (here: by the button instead of the 08:00 schedule)
+        setStep(0, "running");
+        log("Run started by hand (normally Vercel Cron at 08:00)");
+        const request = fetch("/api/daily-digest");
+        await wait(500);
+        setStep(0, "done", "manual run");
+
+        // Step 2 – collect messages
+        setStep(1, "running");
+        const response = await request;
+        if (!response.ok) throw new Error("the automation returned an error (" + response.status + ")");
+        const data = await response.json();
+        await wait(400);
+        log("Collected " + data.results.length + " new messages");
+        setStep(1, "done", data.results.length + " messages");
+
+        const mode = document.getElementById("mode");
+        mode.hidden = false;
+        mode.textContent = data.demo ? "Demo mode · sample AI answers" : "Live AI";
+        mode.dataset.demo = data.demo;
+        if (data.demo) log("Demo mode: no AI_API_KEY set, using sample AI answers", "warn");
+
+        // Step 3 – AI sorts each message
+        setStep(2, "running");
+        const counts = { complaint: 0, question: 0, praise: 0 };
+        for (const [i, item] of data.results.entries()) {
+          await wait(260);
+          counts[item.category]++;
+          showCounts(counts, i + 1);
+          log(item.id + " → " + item.category + (item.urgent ? " · URGENT" : "") + "  " + item.summary, item.urgent ? "alert" : "");
+        }
+        const urgent = data.results.filter((item) => item.urgent);
+        setStep(2, "done", urgent.length + " urgent");
+        showUrgent(urgent);
+
+        // Step 4 – send the digest to the team chat
+        setStep(3, "running");
+        await wait(600);
+        showDigest(data);
+        if (data.sent) {
+          log("Digest posted to the team chat", "ok");
+          setStep(3, "done", "sent");
+        } else {
+          log("Preview only: no TEAM_WEBHOOK_URL set, nothing sent", "warn");
+          setStep(3, "skipped", "preview only");
+        }
+
+        // Step 5 – hand over to a human
+        await wait(400);
+        if (urgent.length > 0) {
+          setStep(4, "attention", urgent.length + " waiting");
+          log(urgent.length + " message needs a human now", "alert");
+        } else {
+          setStep(4, "done", "nothing urgent");
+        }
+        log("Run finished", "ok");
       } catch (error) {
-        statusText.textContent = "Something went wrong: " + error.message;
+        log("Something went wrong: " + error.message, "alert");
+        nodes.forEach((node) => { if (node.dataset.state === "running") node.dataset.state = "failed"; });
       }
       runButton.disabled = false;
     });
 
-    function showResult(data) {
-      document.getElementById("result").hidden = false;
-
-      const mode = document.getElementById("mode");
-      mode.textContent = data.demo
-        ? "🧪 Demo mode – sample AI answers (no AI_API_KEY set)"
-        : "✅ Live mode – sorted by AI";
-      mode.className = data.demo ? "badge demo" : "badge live";
-
-      for (const category of ["complaint", "question", "praise"]) {
-        const count = data.results.filter((item) => item.category === category).length;
-        document.getElementById("count-" + category).textContent = count;
-      }
-
-      const urgent = data.results.filter((item) => item.urgent);
+    function showUrgent(urgent) {
       const list = document.getElementById("urgent-list");
       list.innerHTML = "";
+      document.getElementById("urgent").dataset.active = urgent.length > 0;
+      document.getElementById("urgent-count").textContent = urgent.length + " open";
+      if (urgent.length === 0) {
+        list.innerHTML = '<li class="empty">Nothing urgent today.</li>';
+        return;
+      }
       for (const item of urgent) {
         const row = document.createElement("li");
-        const who = document.createElement("b");
+        const who = document.createElement("p");
+        who.className = "who";
         who.textContent = item.customer + " · " + item.channel;
         const summary = document.createElement("p");
         summary.textContent = item.summary;
         const next = document.createElement("p");
         next.className = "next";
-        next.textContent = "→ Next step: " + item.next_step;
+        next.textContent = "Next step: " + item.next_step;
         row.append(who, summary, next);
         list.append(row);
       }
-      document.getElementById("urgent").hidden = urgent.length === 0;
+    }
 
-      document.getElementById("digest").textContent = data.digest;
-      document.getElementById("time").textContent =
-        new Date(data.ran_at).toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" }) +
-        (data.sent ? " · sent to team chat" : " · preview only (no TEAM_WEBHOOK_URL set)");
+    function showDigest(data) {
+      const digest = document.getElementById("digest");
+      digest.classList.remove("empty");
+      digest.textContent = data.digest;
+      document.getElementById("chat-time").textContent =
+        new Date(data.ran_at).toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" });
+      document.getElementById("sent-note").textContent = data.sent ? "sent ✓" : "preview · not sent";
     }
   </script>
 </body>
