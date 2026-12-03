@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily Feedback Digest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="card hero">
+      <div>
+        <h1>☀️ Daily Feedback Digest</h1>
+        <p>AI sorts new customer messages and sends one digest to the team chat.</p>
+        <p class="schedule">⏰ Runs every day at 08:00 (Bangkok time)</p>
+      </div>
+      <button id="run">Run now ▶</button>
+    </header>
+
+    <p id="status" class="status">Click <b>Run now</b> to try it.</p>
+
+    <section id="result" hidden>
+      <p id="mode" class="badge"></p>
+
+      <div class="counts">
+        <div class="card count"><span class="emoji">😠</span><b id="count-complaint">0</b><span>Complaints</span></div>
+        <div class="card count"><span class="emoji">❓</span><b id="count-question">0</b><span>Questions</span></div>
+        <div class="card count"><span class="emoji">💚</span><b id="count-praise">0</b><span>Praise</span></div>
+      </div>
+
+      <div id="urgent" class="card urgent" hidden>
+        <h2>🔴 Needs a human now</h2>
+        <ul id="urgent-list"></ul>
+      </div>
+
+      <div class="card">
+        <h2>💬 Message sent to the team chat</h2>
+        <div class="chat">
+          <div class="avatar">🤖</div>
+          <div>
+            <p class="sender">Feedback Bot <span id="time"></span></p>
+            <div id="digest" class="bubble"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>Demo project for the Skooldio AI Automation Transformation workshop.</footer>
+  </main>
+
+  <script>
+    const runButton = document.getElementById("run");
+    const statusText = document.getElementById("status");
+
+    runButton.addEventListener("click", async () => {
+      runButton.disabled = true;
+      statusText.textContent = "Running… collecting messages and asking AI to sort them.";
+      try {
+        const response = await fetch("/api/daily-digest");
+        if (!response.ok) throw new Error("The automation returned an error (" + response.status + ").");
+        showResult(await response.json());
+        statusText.textContent = "Done ✓";
+      } catch (error) {
+        statusText.textContent = "Something went wrong: " + error.message;
+      }
+      runButton.disabled = false;
+    });
+
+    function showResult(data) {
+      document.getElementById("result").hidden = false;
+
+      const mode = document.getElementById("mode");
+      mode.textContent = data.demo
+        ? "🧪 Demo mode – sample AI answers (no AI_API_KEY set)"
+        : "✅ Live mode – sorted by AI";
+      mode.className = data.demo ? "badge demo" : "badge live";
+
+      for (const category of ["complaint", "question", "praise"]) {
+        const count = data.results.filter((item) => item.category === category).length;
+        document.getElementById("count-" + category).textContent = count;
+      }
+
+      const urgent = data.results.filter((item) => item.urgent);
+      const list = document.getElementById("urgent-list");
+      list.innerHTML = "";
+      for (const item of urgent) {
+        const row = document.createElement("li");
+        const who = document.createElement("b");
+        who.textContent = item.customer + " · " + item.channel;
+        const summary = document.createElement("p");
+        summary.textContent = item.summary;
+        const next = document.createElement("p");
+        next.className = "next";
+        next.textContent = "→ Next step: " + item.next_step;
+        row.append(who, summary, next);
+        list.append(row);
+      }
+      document.getElementById("urgent").hidden = urgent.length === 0;
+
+      document.getElementById("digest").textContent = data.digest;
+      document.getElementById("time").textContent =
+        new Date(data.ran_at).toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" }) +
+        (data.sent ? " · sent to team chat" : " · preview only (no TEAM_WEBHOOK_URL set)");
+    }
+  </script>
+</body>
+</html>
