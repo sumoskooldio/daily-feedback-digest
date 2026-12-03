@@ -44,10 +44,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 /* ---------- Top ---------- */
 .top {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
+  flex-direction: column;
   gap: 24px;
-  flex-wrap: wrap;
   margin-bottom: 28px;
 }
 .eyebrow {
@@ -66,8 +64,8 @@ h1 {
 }
 .lead { color: var(--muted); margin-top: 10px; max-width: 520px; }
 
-.controls { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
-.chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip {
   font-family: var(--mono);
   font-size: 12px;
@@ -79,6 +77,7 @@ h1 {
   align-items: center;
   gap: 7px;
 }
+.chip[hidden] { display: none; }
 .chip.live { color: var(--text); }
 .chip.live i {
   width: 7px; height: 7px; border-radius: 50%;
@@ -122,7 +121,7 @@ h1 {
   margin: 0;
   padding: 0;
   display: flex;
-  align-items: center;
+  align-items: stretch;
 }
 
 .node {
@@ -187,6 +186,7 @@ h1 {
 .wire {
   flex: 0 0 36px;
   height: 2px;
+  align-self: center;
   background: var(--line-strong);
   position: relative;
   overflow: hidden;
@@ -320,8 +320,7 @@ footer { margin-top: 32px; text-align: center; font-size: 12px; color: var(--dim
 /* ---------- Small screens: steps stack vertically ---------- */
 @media (max-width: 900px) {
   main { padding: 28px 16px 40px; }
-  .controls { align-items: flex-start; }
-  .chips { justify-content: flex-start; }
+  .controls { flex-direction: column; align-items: flex-start; }
   .canvas { padding: 20px 16px; }
   .flow { flex-direction: column; align-items: stretch; }
   .wire { flex: 0 0 20px; width: 2px; height: auto; align-self: center; }
