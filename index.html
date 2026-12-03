@@ -33,7 +33,15 @@
     </header>
 
     <!-- The workflow: one box per step -->
-    <section class="canvas" aria-label="Workflow steps">
+    <section class="canvas" id="canvas" aria-label="Workflow steps">
+      <div class="canvas-bar">
+        <span class="canvas-title"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.5M18 8l-5 8.5"/></svg>daily-digest.workflow</span>
+        <span class="canvas-info">
+          <span>5 steps</span>
+          <span>cron <code>0 1 * * *</code></span>
+          <span class="canvas-status"><i></i><span id="canvas-status">idle</span></span>
+        </span>
+      </div>
       <ol class="flow" id="flow">
         <li class="node" data-step="0">
           <div class="node-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>
@@ -160,6 +168,12 @@
       if (index > 0) wires[index - 1].dataset.state = state === "running" ? "flowing" : "done";
     }
 
+    // Show the whole workflow's status in the canvas toolbar.
+    function setCanvas(state, label) {
+      document.getElementById("canvas").dataset.state = state;
+      document.getElementById("canvas-status").textContent = label;
+    }
+
     function log(text, kind) {
       const row = document.createElement("li");
       if (kind) row.className = kind;
@@ -190,6 +204,7 @@
     runButton.addEventListener("click", async () => {
       runButton.disabled = true;
       reset();
+      setCanvas("running", "running…");
       document.getElementById("run-id").textContent = "run #" + Math.floor(Math.random() * 9000 + 1000);
 
       try {
@@ -249,9 +264,11 @@
           setStep(4, "done", "nothing urgent");
         }
         log("Run finished", "ok");
+        setCanvas("finished", "finished · " + new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" }));
       } catch (error) {
         log("Something went wrong: " + error.message, "alert");
         nodes.forEach((node) => { if (node.dataset.state === "running") node.dataset.state = "failed"; });
+        setCanvas("failed", "failed");
       }
       runButton.disabled = false;
     });
